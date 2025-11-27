@@ -4,17 +4,10 @@ namespace Item
 {
     public class ItemCollectibleBase : MonoBehaviour
     {
-        
         public string compareTag = "Player";
         public ParticleSystem particles;
         public AudioSource audioSource;
         public GameObject graphicItem;
-
-        private void Awake()
-        {
-            //if (particles != null) particles.transform.SetParent(null);
-        }
-        
 
         private void OnTriggerEnter(Collider collision)
         {
@@ -23,13 +16,13 @@ namespace Item
                 Collect();
             }
         }
-        
+
         protected virtual void Collect()
         {
-            if(graphicItem != null)  graphicItem.SetActive(false);
+          
+            if (graphicItem != null) graphicItem.SetActive(false);
             Debug.Log("Collect");
             OnCollect();
-            gameObject.SetActive(false);
             
         }
 
