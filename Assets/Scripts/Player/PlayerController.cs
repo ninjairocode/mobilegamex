@@ -1,20 +1,19 @@
+using System.Collections;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.PlayerLoop;
 using EBAC.Core.Singleton;
 using TMPro;
-
 
 namespace Player
 {
     public class PlayerController : Singleton<PlayerController>
     {
-
         public float speed = 1f;
         public Transform target;
         public float lerpSpeed = 1f;
         public string tagToCheck = "Enemy";
         public string tagToCheckEndLine = "EndLine";
+        public string tagToCheckWall = "Wall";
         public GameObject endScreen;
         public GameObject startScreen;
         public bool invencible = false;
@@ -22,76 +21,121 @@ namespace Player
         public TextMeshPro uiTextPowerUp;
         public GameObject coinCollector;
         public bool coinMagnetActive = false;
+
+        public AnimatorManager.AnimatorManager animatorManager;
+        public Transform endLine;
+      
         
-        
+
         private bool _canRun;
-        private Vector3 _pos;
         private float _currentSpeed;
         private Vector3 _startPosition;
-        
+        private float _baseSpeedAnimation = 7f;
+  
+
         private void Awake()
         {
             Instance = this;
+            
+
         }
-
-
 
         private void Start()
         {
             _startPosition = transform.position;
             ResetSpeed();
-        }
-        
-       
+            
+          
 
-        
+        }
+
         void Update()
         {
-            if (!_canRun) return;
+            if (!_canRun || endLine == null) return;
             
+            Vector3 targetOnPlane = new Vector3(endLine.position.x, transform.position.y, endLine.position.z);
             
-            _pos = target.position;
-            _pos.y = transform.position.y;
-            _pos.z = transform.position.z;
+            Vector3 direction = (targetOnPlane - transform.position);
+            Vector3 flatDir = new Vector3(direction.x, 0f, direction.z);
+
+            if (flatDir.sqrMagnitude < 0.0001f) return;
+
+            Vector3 moveDir = flatDir.normalized;
+
             
-            transform.position = Vector3.Lerp(transform.position, _pos, lerpSpeed * Time.deltaTime); 
-            transform.Translate(transform.forward  * _currentSpeed * Time.deltaTime);
-        
+            transform.position += moveDir * _currentSpeed * Time.deltaTime;
+
+            Quaternion lookRotation = Quaternion.LookRotation(moveDir);
+            transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, lerpSpeed * Time.deltaTime);
         }
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision.transform.tag == tagToCheck)
+            if (collision.transform.tag == tagToCheckWall)
             {
-                if(!invencible) EndGame();
+                Debug.Log("OnCollisionEnter");
+                SideWall();
+
+            }
+            
+            if (collision.transform.tag == tagToCheck && !invencible)
+            {
+                MoveBack();
+                EndGame(AnimatorManager.AnimatorManager.AnimationType.DEAD);
             }
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.transform.tag == tagToCheckEndLine)
+            
+            
+            if (other.CompareTag(tagToCheckEndLine))
             {
-                if(!invencible) EndGame();
+                if (!invencible)
+                {
+                    EndGame();
+                }
             }
         }
 
-        private void EndGame()
+
+        private void MoveBack()
+        {
+            transform.DOMoveZ(-1f, .3f).SetRelative();
+        }
+        
+        private void SideWall()
+        {
+            
+        }
+
+        private void EndGame(AnimatorManager.AnimatorManager.AnimationType animationType = AnimatorManager.AnimatorManager.AnimationType.IDLE)
         {
             _canRun = false;
             endScreen.SetActive(true);
+            animatorManager.Play(animationType);
         }
-        
+
         public void StartToRun()
         {
+            if (endLine == null)
+            {
+                Debug.Log("StartToRun chamado antes do endLine estar pronto. Aguardando...");
+                StartCoroutine(WaitAndStart());
+                return;
+            }
+
+            
             _canRun = true;
             startScreen.SetActive(false);
+            animatorManager.Play(AnimatorManager.AnimatorManager.AnimationType.RUN, _currentSpeed / _baseSpeedAnimation);
         }
 
         #region Powerups
 
         public void SetPowerUpText(string s)
         {
-            uiTextPowerUp.text =s;
+            uiTextPowerUp.text = s;
         }
 
         public void PowerUpSpeedUp(float f)
@@ -109,29 +153,50 @@ namespace Player
             invencible = b;
         }
 
+        
         public void ChangeHeight(float amount, float duration, float animationDuration, Ease ease)
         {
-            // var p = transform.position;
-            // p.y = _startPosition.y + amount;
-            // transform.position = p;
-            
-            transform.DOMoveY(_startPosition.y + amount, animationDuration).SetEase(ease);
-            Invoke(nameof(ResetHeight), duration);
+            Sequence seq = DOTween.Sequence();
+            seq.Append(transform.DOMoveY(_startPosition.y + amount, animationDuration).SetEase(ease));
+            seq.AppendInterval(duration);
+            seq.Append(transform.DOMoveY(_startPosition.y, animationDuration).SetEase(ease));
         }
 
         public void ResetHeight(float animationDuration)
         {
-            // var p = transform.position;
-            // p.y = _startPosition.y;
-            // transform.position = p;
             transform.DOMoveY(_startPosition.y, animationDuration);
         }
 
         public void ChangeCoinCollectorSize(float amount)
         {
-            coinCollector.transform.localScale = Vector3.one * amount;
+            if (coinCollector != null)
+            {
+                coinCollector.transform.localScale = Vector3.one * amount;
+            }
         }
 
         #endregion
+        
+        private IEnumerator WaitAndStart()
+        {
+            
+            float timeout = 2f;
+            float t = 0f;
+            while (endLine == null && t < timeout)
+            {
+                t += Time.deltaTime;
+                yield return null;
+            }
+
+            if (endLine == null)
+            {
+                Debug.LogWarning("WaitAndStart: endLine ainda null após timeout.");
+                yield break;
+            }
+
+            StartToRun();
+        }
+
     }
 }
+
