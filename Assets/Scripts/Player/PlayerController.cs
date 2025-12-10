@@ -30,7 +30,7 @@ namespace Player
         private bool _canRun;
         private float _currentSpeed;
         private Vector3 _startPosition;
-        private float _baseSpeedAnimation = 7f;
+        private float _baseSpeedAnimation = 7;
   
 
         private void Awake()
