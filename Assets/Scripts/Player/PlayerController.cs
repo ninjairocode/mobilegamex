@@ -9,7 +9,7 @@ namespace Player
     public class PlayerController : Singleton<PlayerController>
     {
         public float speed = 1f;
-        public Transform target;
+        //public Transform target;
         public float lerpSpeed = 1f;
         public string tagToCheck = "Enemy";
         public string tagToCheckEndLine = "EndLine";

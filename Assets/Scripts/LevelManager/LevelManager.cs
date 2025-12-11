@@ -29,45 +29,7 @@ namespace LevelManager
 
         private void Start()
         {
-            //SpawnLevel();
             CreateLevel();
-        }
-
-        private void SpawnLevel()
-        {
-
-            if (_currentLevel != null)
-            {
-                Destroy(_currentLevel);
-                _index++;
-
-                if (_index >= levels.Count)
-                {
-                    ResetLevelIndex();
-                }
-            }
-            
-            _currentLevel = Instantiate(levels[_index], container);
-            _currentLevel.transform.localPosition = Vector3.zero;
-
-            
-            EndLineMarker marker = _currentLevel.GetComponentInChildren<EndLineMarker>(true);
-            if (marker == null)
-            {
-                Debug.LogError("LevelManager: EndLineMarker não encontrado dentro do prefab instanciado.");
-                return;
-            }
-
-            
-            var player = PlayerController.Instance ?? FindObjectOfType<PlayerController>();
-            if (player == null)
-            {
-                Debug.LogError("LevelManager: PlayerController não encontrado/instanciado.");
-                return;
-            }
-
-            
-            player.endLine = marker.transform;
         }
 
         private void ResetLevelIndex()
@@ -75,71 +37,80 @@ namespace LevelManager
             _index = 0;
         }
 
-        #region MyRegion
+        #region Level Creation
 
         private void CreateLevel()
         {
-           StartCoroutine(CreateLevelPieceCoroutine());
+            StartCoroutine(CreateLevelPieceCoroutine());
         }
 
         private void CreateLevelPiece(List<LevelPieceBase> list)
         {
-          
             if (list == null || list.Count == 0)
             {
-                Debug.LogWarning("CreateLevelPiece: lista nula ou vazia. Nenhuma peça criada.");
+                Debug.LogWarning("lista nula ou vazia. Nenhuma peça criada.");
                 return;
             }
 
-            
             int idx = Random.Range(0, list.Count);
             LevelPieceBase piece = list[idx];
             if (piece == null)
             {
-                Debug.LogWarning($"CreateLevelPiece: peça selecionada em index {idx} é null.");
+                Debug.LogWarning($"peça selecionada em index {idx} é null.");
                 return;
             }
 
-           
             LevelPieceBase spawnedPiece = Instantiate(piece, container);
 
-            
+            // Posicionamento
             if (_spawnedPieces.Count > 0)
             {
                 var lastPiece = _spawnedPieces[_spawnedPieces.Count - 1];
-                if (lastPiece == null)
+                if (lastPiece?.endPiece != null)
                 {
-                    Debug.LogWarning("CreateLevelPiece: lastPiece é null. Posicionando no origin do container.");
-                    spawnedPiece.transform.localPosition = Vector3.zero;
-                }
-                else if (lastPiece.endPiece == null)
-                {
-                    Debug.LogWarning("CreateLevelPiece: lastPiece.endPiece é null. Posicionando no origin do container.");
-                    spawnedPiece.transform.localPosition = Vector3.zero;
+                    spawnedPiece.transform.position = lastPiece.endPiece.position;
                 }
                 else
                 {
-                    spawnedPiece.transform.position = lastPiece.endPiece.position;
+                    spawnedPiece.transform.localPosition = Vector3.zero;
                 }
             }
             else
             {
-               
                 spawnedPiece.transform.localPosition = Vector3.zero;
             }
 
-           
+            // Aplicar arte
             var setup = ArtManager.Instance.GetSetupByType(artType);
-            if (setup == null || setup.gameObject == null)
+            
+            Color selectedColor = GetColorByArtType();
+
+            if (setup != null && setup.materials != null && setup.materials.Count > 0)
             {
-                Debug.LogWarning($"CreateLevelPiece: ArtSetup não encontrado para artType {artType} ou setup.gameObject é null.");
+                foreach (var mat in setup.materials)
+                {
+                    if (mat != null)
+                    {
+                        mat.color = selectedColor;
+                    }
+                }
+            }
+
+            if (setup == null || setup.gameObjects == null || setup.gameObjects.Count == 0)
+            {
+                Debug.LogWarning($"ArtSetup não encontrado para artType {artType} ou lista de objetos está vazia.");
             }
             else
             {
                 foreach (var p in spawnedPiece.GetComponentsInChildren<ArtPiece.ArtPiece>())
                 {
                     if (p != null)
-                        p.ChangePiece(setup.gameObject);
+                    {
+                        // Escolhe um objeto aleatório da lista
+                        var randomGO = setup.gameObjects[Random.Range(0, setup.gameObjects.Count)];
+                        if (randomGO != null)
+                            p.ChangePiece(randomGO);
+                    }
                 }
             }
 
@@ -148,17 +119,15 @@ namespace LevelManager
 
         private void CleanSpawnedPieces()
         {
-            for (int i = _spawnedPieces.Count -1; i >= 0; i--)
+            for (int i = _spawnedPieces.Count - 1; i >= 0; i--)
             {
                 Destroy(_spawnedPieces[i].gameObject);
             }
-            
             _spawnedPieces.Clear();
         }
 
         IEnumerator CreateLevelPieceCoroutine()
         {
-            
             CleanSpawnedPieces();
 
             for (int i = 0; i < piecesStartNumber; i++)
@@ -166,26 +135,25 @@ namespace LevelManager
                 CreateLevelPiece(levelPiecesStart);
                 yield return new WaitForSeconds(timeBetweenPieces);
             }
-            
+
             for (int i = 0; i < piecesNumber; i++)
             {
                 CreateLevelPiece(levelPieces);
                 yield return new WaitForSeconds(timeBetweenPieces);
             }
+
             for (int i = 0; i < piecesEndNumber; i++)
             {
                 CreateLevelPiece(levelPiecesEnd);
                 yield return new WaitForSeconds(timeBetweenPieces);
             }
-            
+
             yield return null;
             AssignPlayerEndLine();
-
         }
-        
+
         private void AssignPlayerEndLine()
         {
-            
             EndLineMarker marker = container.GetComponentInChildren<EndLineMarker>(true);
             if (marker == null)
             {
@@ -203,6 +171,24 @@ namespace LevelManager
             player.endLine = marker.transform;
             Debug.Log($"LevelManager: endLine atribuído para {marker.transform.name} em {marker.transform.position}");
         }
+        
+        private Color GetColorByArtType()
+        {
+            switch (artType)
+            {
+                case ArtManager.ArtType.BEACH:
+                    return Color.yellow;
+
+                case ArtManager.ArtType.SNOW:
+                    return Color.blue;
+
+                case ArtManager.ArtType.FOREST:
+                    return Color.green;
+
+                default:
+                    return Color.white;
+            }
+        }
 
         #endregion
         
@@ -215,3 +201,5 @@ namespace LevelManager
         }
     }
 }
+
+

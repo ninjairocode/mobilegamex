@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 605518481fcd7d04db7a9f5f0382ea74, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -1510,11 +1510,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArtPiece.ArtManager
   artSetups:
   - artType: 0
-    gameObject: {fileID: 0}
+    gameObjects:
+    - {fileID: 1998929228611753326, guid: 8969295e52d690b408f88c2afae0f00d, type: 3}
+    - {fileID: 3454848944091619410, guid: e384aa11c5edb2740911a83506c55c70, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 605518481fcd7d04db7a9f5f0382ea74, type: 2}
   - artType: 1
-    gameObject: {fileID: 0}
+    gameObjects:
+    - {fileID: 1998929228611753326, guid: 4e6277d16de7a934d884b4945654e315, type: 3}
+    - {fileID: 6354378227818353869, guid: 54683a269202a144d80b57667ecdc868, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 605518481fcd7d04db7a9f5f0382ea74, type: 2}
   - artType: 2
-    gameObject: {fileID: 0}
+    gameObjects:
+    - {fileID: 1998929228611753326, guid: 065164f0ff0e68b4c9b43522ff99942e, type: 3}
+    - {fileID: 1160824761229289776, guid: 6e5546d98a57bfd408695000812b4c55, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 605518481fcd7d04db7a9f5f0382ea74, type: 2}
 --- !u!1 &1605500984
 GameObject:
   m_ObjectHideFlags: 0
@@ -1935,8 +1947,8 @@ MonoBehaviour:
   piecesStartNumber: 1
   piecesNumber: 15
   piecesEndNumber: 1
-  timeBetweenPieces: 0.1
-  artType: 0
+  timeBetweenPieces: 0.2
+  artType: 1
   _index: 0
 --- !u!1 &1907713726
 GameObject:
@@ -4089,9 +4101,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ed9d8c57c6550d4db25361abbd94210, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player.PlayerController
-  speed: 3
-  target: {fileID: 0}
-  lerpSpeed: 1
+  speed: 7
+  lerpSpeed: 9
   tagToCheck: Enemy
   tagToCheckEndLine: EndLine
   tagToCheckWall: Wall
