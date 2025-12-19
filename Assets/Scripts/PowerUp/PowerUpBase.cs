@@ -1,4 +1,5 @@
 using Item;
+using Player;
 using UnityEngine;
 
 namespace PowerUp
@@ -12,6 +13,7 @@ namespace PowerUp
         {
             base.OnCollect();
             StartPowerUp();
+            PlayerController.Instance.Bounce();
             
         }
 

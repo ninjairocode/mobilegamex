@@ -13,7 +13,8 @@ GameObject:
   - component: {fileID: 4050763030829407686}
   - component: {fileID: 5023001650174113990}
   - component: {fileID: 8883387542914707113}
-  m_Layer: 0
+  - component: {fileID: 1587902777802650854}
+  m_Layer: 3
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -126,3 +127,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArtPiece.ArtPiece
   currentArt: {fileID: 7868487800041913673}
+--- !u!114 &1587902777802650854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7868487800041913673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2dd8050d1fa38d4ca74c0f84aa92143, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Coloride.ColorideChange
+  duration: 0.2
+  startColor: {r: 1, g: 1, b: 1, a: 1}
+  meshRenderer: {fileID: 4050763030829407686}

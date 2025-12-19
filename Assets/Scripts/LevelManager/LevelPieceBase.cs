@@ -4,7 +4,9 @@ namespace LevelManager
 {
     public class LevelPieceBase : MonoBehaviour
     {
-        public Transform endPiece;
+        
+        public Transform startConnector;
+        public Transform endConnector;
 
     }
 }
